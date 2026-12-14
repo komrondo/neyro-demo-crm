@@ -1,0 +1,301 @@
+<!doctype html><html lang="tg"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script src="https://telegram.org/js/telegram-web-app.js"></script><title>Қаннодӣ CRM демо</title>
+<meta name="claude:search" content="Демои CRM ва ботҳои Telegram барои қаннодӣ ва нонвойхона бо 20 корманд. 10 менеҷери ИИ бо ҷаласаи субҳ, фармоишҳо, сех, анбор бо техкартаҳо, фурӯш дар нуқтаҳо, кормандон ва чати ботҳо барои ҳар нақш. Тугмаи сценарий нишон медиҳад, ки фармоиш чӣ тавр аз мизоҷ то директор мегузарад. Bakery CRM demo with Telegram bots.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a live tool shown to a bakery owner
+   IDEA the bakery's own order ticket and production board, linked by Telegram bots
+   PICTURE the live chain Мизоҷ → CRM → Сех → Анбор → Фурӯш → Пул → Директор, with a token running a real order through it
+   COLOUR white ground, chocolate ink, raspberry accent, caramel support, pistachio for ok
+   TYPE Montserrat 800 + Inter
+   LAYOUT laptop: header, chain band full width, then tab panel; main panel left, Telegram phone right. Phone: stacked, chain scrolls sideways */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15100d);--sf:light-dark(#fbf6f1,#1f1814);--sf2:light-dark(#f4ebe2,#2a211b);--ln:light-dark(#eadfd4,#3a2e26);--ink:light-dark(#2a1a12,#f5ece4);--mu:light-dark(#7b6659,#b6a597);--ac:light-dark(#c2185b,#ff5c95);--ca:light-dark(#b86e10,#f0a640);--ok:light-dark(#2e7d4f,#5fd08f);--bad:light-dark(#c62828,#ff6b6b);--choc:#3b2418}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;margin:0;overflow-x:clip}
+.wrap{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));max-width:1400px;margin:0 auto}
+h1,h2,h3{font-family:Montserrat,system-ui,sans-serif;margin:0;letter-spacing:-.02em;line-height:1.1}
+h1{font-size:clamp(24px,3vw,34px);font-weight:800}
+h2{font-size:20px;font-weight:800}
+h3{font-size:15px;font-weight:700}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;padding-block:22px 14px}
+.sub{color:var(--mu);font-size:14px}
+.btn{font:600 14px Inter,sans-serif;border:1px solid var(--ln);background:var(--sf);color:var(--ink);border-radius:10px;padding:9px 14px;cursor:pointer;min-height:40px}
+.btn:hover{border-color:var(--ac)}
+.btn.pr{background:var(--ac);border-color:var(--ac);color:#fff}
+.btn.sm{min-height:30px;padding:4px 10px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:default}
+.chain{background:var(--choc);color:#fbeee3;border-radius:18px;padding:18px 18px 22px;position:relative}
+.chain .scroll{overflow-x:auto}
+.st{display:grid;grid-template-columns:repeat(7,minmax(118px,1fr));gap:10px;position:relative;min-width:880px;padding-top:6px}
+.sn{background:#4a2f21;border:1px solid #5e3d2b;border-radius:14px;padding:12px;transition:background .3s,transform .3s}
+.sn.on{background:#c2185b;border-color:#ff8ab6;transform:translateY(-3px)}
+.sn b{display:block;font:800 22px Montserrat,sans-serif;font-variant-numeric:tabular-nums}
+.sn span{font-size:12.5px;color:#e6cbb9}
+.sn .t{font:700 13px Montserrat,sans-serif;color:#fff;margin-bottom:6px;display:block}
+.rail{height:4px;background:#5e3d2b;border-radius:2px;margin:12px 0 0;position:relative;min-width:880px}
+.tok{position:absolute;top:-6px;width:16px;height:16px;border-radius:50%;background:#f0a640;box-shadow:0 0 0 4px rgba(240,166,64,.3);transition:left .9s cubic-bezier(.4,.1,.2,1);left:0}
+.chainhd{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:12px}
+.chainhd p{margin:0;font-size:14px;color:#e6cbb9}
+#cap{font-weight:600;color:#fff}
+.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--ln);margin-top:18px}
+.tab{flex:none;font:600 14px Inter,sans-serif;background:none;border:0;border-bottom:3px solid transparent;color:var(--mu);padding:10px 12px;cursor:pointer;white-space:nowrap}
+.tab.on{color:var(--ink);border-color:var(--ac)}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:22px;padding-block:18px 40px;align-items:start}
+@media(max-width:1000px){.main{grid-template-columns:minmax(0,1fr)}}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.k{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:12px 14px}
+.k b{display:block;font:800 24px Montserrat,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.k span{font-size:13px;color:var(--mu)}
+.k i{font-style:normal;font-size:12.5px;font-weight:600}
+.up{color:var(--ok)}.dn{color:var(--bad)}.wn{color:var(--ca)}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:14px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:14px}
+.row{display:grid;grid-template-columns:minmax(90px,150px) minmax(0,1fr) max-content;gap:10px;align-items:center;padding:5px 0;font-size:14px}
+.bar{height:12px;background:var(--sf2);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ac);border-radius:6px}
+.bar i.c{background:var(--ca)}.bar i.g{background:var(--ok)}.bar i.r{background:var(--bad)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{text-align:left;font-weight:600;color:var(--mu);font-size:12.5px;padding:8px;border-bottom:1px solid var(--ln);white-space:nowrap}
+td{padding:8px;border-bottom:1px solid var(--ln);vertical-align:top}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:20px;background:var(--sf2);white-space:nowrap}
+.pill.r{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
+.pill.g{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.pill.c{background:color-mix(in srgb,var(--ca) 18%,transparent);color:var(--ca)}
+.pill.a{background:color-mix(in srgb,var(--ac) 14%,transparent);color:var(--ac)}
+.kan{display:grid;grid-template-columns:repeat(6,minmax(170px,1fr));gap:10px;min-width:1060px}
+.col{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:10px;min-height:220px}
+.col h3{display:flex;justify-content:space-between;margin-bottom:8px}
+.oc{background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:10px;margin-bottom:8px;font-size:13.5px}
+.oc.new{border-color:var(--ac);box-shadow:0 0 0 2px color-mix(in srgb,var(--ac) 25%,transparent)}
+.oc b{font-size:14px}
+.oc .m{color:var(--mu);font-size:12.5px}
+.oc .a{display:flex;justify-content:space-between;align-items:center;margin-top:6px;gap:6px}
+.phone{position:sticky;top:12px;background:#0e1621;border-radius:30px;padding:10px;border:1px solid #2b3a4a;color:#e9eef5}
+.ph-h{display:flex;gap:10px;align-items:center;padding:8px 10px 10px;border-bottom:1px solid #1f2c3a}
+.av{width:40px;height:40px;border-radius:50%;background:#c2185b;display:flex;align-items:center;justify-content:center;font:800 14px Montserrat,sans-serif;color:#fff;flex:none}
+.ph-h b{display:block;font-size:15px}.ph-h span{font-size:12.5px;color:#6ab3f3}
+.roles{display:flex;gap:6px;overflow-x:auto;padding:10px 4px 8px}
+.role{flex:none;font:600 12.5px Inter,sans-serif;background:#17212b;color:#c9d5e2;border:1px solid #2b3a4a;border-radius:20px;padding:6px 10px;cursor:pointer;white-space:nowrap;position:relative}
+.role.on{background:#2b5278;color:#fff;border-color:#6ab3f3}
+.role i{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:9px;background:#c2185b;color:#fff;font:700 11px Inter;display:flex;align-items:center;justify-content:center;font-style:normal;padding:0 4px}
+.msgs{height:520px;overflow-y:auto;padding:8px 6px;display:flex;flex-direction:column;gap:8px}
+.mg{background:#182533;border-radius:16px;border-bottom-left-radius:4px;padding:10px 12px;font-size:14px;line-height:1.45;max-width:94%}
+.mg.me{background:#2b5278;align-self:flex-end;border-bottom-left-radius:16px;border-bottom-right-radius:4px}
+.mg .tm{display:block;text-align:right;font-size:11px;color:#8fa3b8;margin-top:4px}
+.mg .bt{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.mg .bt button{flex:1;font:600 13px Inter,sans-serif;background:#2b5278;color:#fff;border:0;border-radius:10px;padding:8px;cursor:pointer;min-height:36px}
+.mg .bt button.ok{background:#1f8f50}
+.mg .bt button:disabled{opacity:.5}
+.mg.fl{animation:fl .5s ease}
+@keyframes fl{from{opacity:0;transform:translateY(8px)}}
+.note{font-size:12.5px;color:var(--mu);margin-top:10px}
+.tc{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.sec{margin-top:18px}
+.sec h2{margin-bottom:10px}
+.ai{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.ag{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px;transition:border-color .3s,box-shadow .3s}
+.ag.on{border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 22%,transparent)}
+.ag.dir{grid-column:1/-1;background:var(--choc);color:#fbeee3;border-color:#5e3d2b}
+.ag.dir .w{color:#e6cbb9}
+.ag .hd{display:flex;gap:10px;align-items:center}
+.ag .ic{width:38px;height:38px;border-radius:12px;background:var(--sf2);display:flex;align-items:center;justify-content:center;font:800 13px Montserrat,sans-serif;flex:none}
+.ag.dir .ic{background:#c2185b;color:#fff}
+.ag .hd b{font:700 14px Montserrat,sans-serif;display:block}
+.ag .w{font-size:12.5px;color:var(--mu)}
+.ag .r{font-size:13.5px}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;margin-left:auto}
+.dot.g{background:var(--ok)}.dot.c{background:var(--ca)}.dot.r{background:var(--bad)}
+.aihd{display:flex;justify-content:space-between;align-items:end;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+@media(prefers-reduced-motion:reduce){.tok,.sn,.mg.fl{transition:none;animation:none}}
+@media(max-width:600px){.msgs{height:420px}table{font-size:13px}th,td{padding:6px 4px}}
+</style></head><body>
+
+<div class="wrap">
+ <div class="top">
+  <div><h1>Қаннодии «Ширинӣ» · CRM ва ботҳо</h1><div class="sub">Пакети «Пурра»: CRM + 10 топ-менеҷери ИИ. Як система барои 20 корманд: директор, сех, анбор, фурӯш ва бухгалтерия. Маълумот намунавӣ аст.</div></div>
+  <div class="sub" id="today"></div>
+ </div>
+
+ <section class="chain" aria-label="Занҷири кор">
+  <div class="chainhd"><p><span id="cap">Фармоиш аз мизоҷ то директор — ҳама худкор ва бо ботҳо.</span></p>
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pr" id="run">▶ Сценарий: торти тӯй 6 кг</button><button class="btn sm" id="reset" style="background:#4a2f21;color:#fbeee3;border-color:#5e3d2b">Аз нав</button></div></div>
+  <div class="scroll"><div class="st" id="st"></div><div class="rail"><div class="tok" id="tok"></div></div></div>
+ </section>
+
+ <nav class="tabs" id="tabs"></nav>
+ <div class="main">
+  <div id="panel"></div>
+  <aside class="phone" aria-label="Telegram">
+   <div class="ph-h"><div class="av">ИИ</div><div><b>Боти «Ширинӣ»</b><span id="phsub">онлайн</span></div></div>
+   <div class="roles" id="roles"></div>
+   <div class="msgs" id="msgs"></div>
+  </aside>
+ </div>
+</div>
+
+<script>
+{
+const S=['Нав','Тасдиқ','Дар сех','Тайёр','Супорида','Пардохт'];
+const P={nap:{n:'Торти «Наполеон»',u:'кг',pr:110,ing:{flour:.25,butter:.2,milk:.4,egg:3,sugar:.18},min:90},
+ med:{n:'Торти «Медовик»',u:'кг',pr:100,ing:{flour:.3,honey:.08,sugar:.15,egg:3,cream:.25},min:80},
+ cho:{n:'Торти шоколадӣ',u:'кг',pr:130,ing:{flour:.18,choco:.15,butter:.15,egg:4,sugar:.15,cream:.2},min:100},
+ wed:{n:'Торти тӯй (3 қабат)',u:'кг',pr:150,ing:{flour:.22,butter:.2,egg:4,sugar:.18,cream:.3,berry:.08},min:120},
+ ecl:{n:'Эклер',u:'дона',pr:6,ing:{flour:.012,butter:.01,egg:.5,cream:.02},min:2},
+ cro:{n:'Круассан',u:'дона',pr:7,ing:{flour:.05,butter:.03,yeast:.002,sugar:.005},min:3},
+ bun:{n:'Булочкаи ширин',u:'дона',pr:3,ing:{flour:.06,sugar:.01,yeast:.002,milk:.02},min:1}};
+const ST0={flour:['Орд (олӣ)','кг',420,200,'—'],sugar:['Шакар','кг',180,100,'—'],butter:['Равған 82%','кг',44,40,'21.12'],egg:['Тухм','дона',1260,900,'19.12'],milk:['Шир','л',85,60,'16.12'],cream:['Қаймоқ 33%','л',19,20,'17.12'],choco:['Шоколад','кг',9,10,'03.2027'],honey:['Асал','кг',14,8,'—'],berry:['Малина (яхкарда)','кг',7,5,'02.2027'],yeast:['Хамиртуруш','кг',6,3,'28.12']};
+const STAFF=[['Комилҷон Тошев','Директор','dir','—',0],['Мадина Қодирова','Бухгалтер','acc','09–18',0],['Фирӯз Раҳимов','Мудири анбор','sk','07–17',0],['Наргис Саидова','Сардори сех · технолог','ch','06–16',0],
+ ['Зарина','Қаннод','q','06–15',0],['Мавлуда','Қаннод','q','06–15',0],['Шаҳноза','Қаннод','q','06–15',0],['Гулнора','Қаннод','q','14–23',0],['Парвина','Қаннод','q','14–23',0],['Дилноза','Қаннод (декор)','q','08–17',0],
+ ['Фаррух','Нонвой','n','04–13',0],['Бахтиёр','Нонвой','n','04–13',0],['Исмоил','Нонвой','n','13–22',1],['Сабрина','Бастабандӣ','b','07–16',0],['Ниёз','Бастабандӣ · ронанда','b','08–17',0],
+ ['Нилуфар','Фурӯшанда · Нуқтаи Рӯдакӣ','s','08–16',0],['Мунира','Фурӯшанда · Нуқтаи Рӯдакӣ','s','16–23',0],['Шаҳло','Фурӯшанда · Нуқтаи Сино','s','08–16',0],['Ситора','Фурӯшанда · Нуқтаи Сино','s','16–23',2],['Санитарка · Гулбаҳор','Тозагӣ ва санитария','b','06–15',0]];
+const KPI=[0,96,92,94,98,91,88,95,90,97,93,89,85,96,94,92,90,95,87,93];
+const ROLES=[['dir','Директор'],['ch','Сардори сех'],['q','Қаннод'],['sk','Анбор'],['s','Фурӯшанда'],['acc','Бухгалтер']];
+let st,orders,chats,unread,role,tab,oid,cash,running,stepStation;
+const $=i=>document.getElementById(i);
+const fmt=n=>Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+const tm=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+function init(){
+ st=JSON.parse(JSON.stringify(ST0));cash={in:8460,pre:3200,debt:6200};oid=1047;running=false;stepStation=-1;
+ orders=[
+  {id:1041,cl:'Кофейнаи «Олим»',ty:'B2B',p:'ecl',q:120,due:'имрӯз 10:00',s:5,pre:0,q2:'ҳар рӯз'},
+  {id:1042,cl:'Супермаркети «Ёвар»',ty:'B2B',p:'nap',q:8,due:'имрӯз 12:00',s:4,pre:0,q2:'қарз 3 200 с.'},
+  {id:1043,cl:'Ш. Назарова',ty:'Зодрӯз',p:'cho',q:2,due:'имрӯз 17:00',s:3,pre:130,q2:'навиштаҷот «Амина 5»'},
+  {id:1044,cl:'Ф. Ҳасанов',ty:'Тӯй',p:'wed',q:8,due:'пагоҳ 15:00',s:2,pre:600,q2:'ранги сафед ва тилло'},
+  {id:1045,cl:'Ресторани «Сафо»',ty:'B2B',p:'med',q:6,due:'пагоҳ 09:00',s:1,pre:0,q2:'шартнома, пардохт 7 рӯз'},
+  {id:1046,cl:'М. Шарипова',ty:'Зодрӯз',p:'nap',q:1.5,due:'17.12 18:00',s:0,pre:0,q2:'бе ҷормағз — аллергия'}];
+ chats={dir:[],ch:[],q:[],sk:[],s:[],acc:[]};unread={};role='dir';tab=tab||'ai';
+ say('dir','<b>☀️ Ҳисоботи 08:00 · дирӯз</b><br>Фурӯш: <b>9 120 с.</b> (нақша 9 000)<br>Истеҳсол: 96% нақша · брак 1,8%<br>Фармоишҳо: 14 · тӯй 2 · B2B 5<br>Қарзи мизоҷон: 6 200 с.<br>⚠️ Равған ва қаймоқ кам — дархост омода.',[['📊 Муфассал'],['📎 Excel']]);
+ say('dir','⚠️ Китоби тиббии <b>Ситора</b> (фурӯшанда) баъди 5 рӯз тамом мешавад. Ба санҷиш фиристам?',[['✅ Фирист','ok','med']]);
+ say('ch','<b>📋 Нақшаи сех · имрӯз</b><br>Эклер 120 · Наполеон 8 кг · Шоколадӣ 2 кг · Булочка 300<br>Қаннодҳо дар баст: 4 · нонвойҳо: 2');
+ say('q','👩‍🍳 <b>Зарина</b>, вазифаи шумо: Торти шоколадӣ 2 кг — то 15:00. Навиштаҷот «Амина 5».',[['✅ Тайёр','ok','t1043'],['📸 Акс']]);
+ say('sk','📦 Бақияи кам: <b>Қаймоқ 33%</b> 19 л (ҳадди ақал 20). Мӯҳлати шир — 16.12.');
+ say('s','🏪 Нуқтаи Сино · бақияи шом: эклер 14 дона, мӯҳлат то 22:00. Пешниҳод: аз 20:00 тахфифи 30%.',[['✅ Розӣ','ok'],['❌ Не']]);
+ say('acc','💳 Ресторани «Сафо» — пардохт пас аз 7 рӯз. Супермаркети «Ёвар» — қарз 3 200 с., мӯҳлат гузашт 2 рӯз.',[['📨 Хотиррасонӣ']]);
+ unread={};render();
+}
+function say(r,html,btns){chats[r].push({html,btns,tm:tm(),me:false,fresh:true});if(r!==role)unread[r]=(unread[r]||0)+1}
+function need(o){const p=P[o.p],r={};for(const k in p.ing)r[k]=p.ing[k]*o.q;return r}
+function total(o){return P[o.p].pr*o.q}
+function advance(o){
+ if(o.s>=5)return;o.s++;const p=P[o.p];
+ if(o.s===1){say('dir',`🆕 Фармоиш <b>#${o.id}</b> тасдиқ шуд: ${p.n} ${o.q} ${p.u} — ${fmt(total(o))} с. Пешпардохт: ${fmt(o.pre)} с.`);say('acc',`💳 Пешпардохт ${fmt(o.pre)} с. аз ${o.cl} (#${o.id}) — ба касса қайд шуд.`);cash.pre+=o.pre}
+ if(o.s===2){const n=need(o);let lines=[],low=[];for(const k in n){st[k][2]-=n[k];lines.push(`${st[k][0]}: ${+n[k].toFixed(2)} ${st[k][1]}`);if(st[k][2]<st[k][3])low.push(k)}
+  say('ch',`📋 Ба нақша илова шуд: <b>${p.n} ${o.q} ${p.u}</b> (#${o.id}) — то ${o.due}. Вақт: ~${Math.round(p.min*Math.max(1,o.q/2))} дақ. Масъул: Дилноза (декор), Гулнора.`);
+  say('q',`👩‍🍳 <b>Дилноза</b>, вазифаи нав: ${p.n} ${o.q} ${p.u} — то ${o.due}. ${o.q2}`,[['✅ Тайёр','ok','t'+o.id],['📸 Акс']]);
+  say('sk',`📦 Барои #${o.id} аз анбор диҳед (аз рӯи техкарта):<br>${lines.join('<br>')}<br>Аз бақия худкор хориҷ шуд.`,[['✅ Дода шуд','ok']]);
+  if(low.length){say('dir',`🛒 <b>Дархости харид</b> (аз ҳадди ақал кам шуд):<br>${low.map(k=>`${st[k][0]} — ${Math.ceil(st[k][3]*1.5-st[k][2])} ${st[k][1]}`).join('<br>')}<br>Таъминкунанда: «Агро-Дон» · тахминан ${fmt(low.length*640)} с.`,[['✅ Тасдиқ','ok','buy:'+low.join(',')],['❌ Не']]);say('sk','⏳ Дархости харид ба директор фиристода шуд.')}}
+ if(o.s===3){say('ch',`✅ #${o.id} тайёр. Санҷиши сифат: вазн ${o.q} ${p.u}, акс замима шуд 📸`);say('s',`🎂 Фармоиш <b>#${o.id}</b> (${o.cl}) тайёр. Расонидан: Ниёз · ${o.due}. Боқимонда: <b>${fmt(total(o)-o.pre)} с.</b>`,[['🚚 Гирифтам','ok']]);say('dir',`🎂 #${o.id} тайёр шуд — ${Math.round(70+Math.random()*25)} дақ. пеш аз мӯҳлат.`)}
+ if(o.s===4){say('s',`📍 #${o.id} ба мизоҷ супорида шуд. Мизоҷ розӣ аст ⭐⭐⭐⭐⭐`)}
+ if(o.s===5){const rest=total(o)-o.pre;cash.in+=rest;say('acc',`💰 Пардохт ворид шуд: <b>${fmt(rest)} с.</b> (#${o.id}, ${o.cl}). Фармоиш пурра пӯшида шуд. Арзиши аслӣ: ${fmt(total(o)*.52)} с. · фоида ~48%.`);say('dir',`💰 #${o.id} пӯшида шуд: ${fmt(total(o))} с. Мизоҷ ба CRM илова шуд — зодрӯзаш 23.03, бот 3 рӯз пеш хабар медиҳад.`)}
+}
+const STN=[['Мизоҷ','фармоишҳо',()=>orders.filter(o=>o.s===0).length],['CRM','тасдиқ шуд',()=>orders.filter(o=>o.s===1).length],['Сех','дар кор',()=>orders.filter(o=>o.s===2).length],['Анбор','мавқеъ кам',()=>Object.values(st).filter(x=>x[2]<x[3]).length],['Фурӯш','тайёр / роҳ',()=>orders.filter(o=>o.s===3||o.s===4).length],['Пул','сомонӣ имрӯз',()=>fmt(cash.in)],['Директор','паём дар бот',()=>chats.dir.length]];
+function rChain(){$('st').innerHTML=STN.map((x,i)=>`<div class="sn ${i===stepStation?'on':''}"><span class="t">${x[0]}</span><b>${x[2]()}</b><span>${x[1]}</span></div>`).join('');$('tok').style.left=stepStation<0?'0':`calc(${(stepStation+.5)/7*100}% - 8px)`}
+const MG=[
+ ['ИД','ИИ-директор','ҳамаи 9 менеҷерро ҷамъ мекунад ва қарор пешниҳод медиҳад','g',''],
+ ['АУ','ИИ-аудитор','касса, накладнойҳо, фарқи ҳисоб ва факт','c','Касса Сино: фарқ <b>−46 с.</b> дар басти шом. Накладнойи равған: нарх +8% бе шартнома.'],
+ ['БХ','Ёрдамчии бухгалтер','пардохтҳо, қарзҳо, арзиши аслӣ, музди меҳнат','r','«Ёвар» 3 200 с. — 2 рӯз гузашт. Фонди музд то 30.12: <b>41 800 с.</b> — пул ҳаст.'],
+ ['АН','Ревизори анбор','бақия, мӯҳлат, харид аз рӯи техкарта','c','Қаймоқ ва равған камтар аз ҳадди ақал. Шир — мӯҳлат 16.12, 22 л.'],
+ ['СВ','Супервайзери сех','вазифаҳо, мӯҳлатҳо, акси натиҷа','g','18 вазифа: 16 сари вақт, 2 дер (булочка −38). Нонвойҳо соати 04:12 омаданд.'],
+ ['СФ','Назорати сифат','брак, вазн, ҳарорати яхдонҳо, санитария','r','Яхдони №2: <b>+7,1°C</b>. Брак 1,9%. Журнали санитарӣ пур аст 📸.'],
+ ['ФР','Менеҷери фурӯш','нуқтаҳо, нақша, витрина, тахфифи шом','c','Рӯдакӣ 98% нақша, Сино 88%. Эклер дар Сино ҳар шом мемонад — 20% кам пазем.'],
+ ['МЗ','Менеҷери мизоҷон','CRM, фармоишҳо, зодрӯзҳо, B2B','g','Пагоҳ 3 зодрӯзи мизоҷон — табрик рафт. «Сафо» фармоишро такрор кард.'],
+ ['КД','Менеҷери кадрҳо','ҷадвали баст, китоби тиббӣ, KPI, дермонӣ','c','Ситора — китоби тиббӣ 5 рӯз. Беҳтарини ҳафта: Мавлуда 98%.'],
+ ['КН','ИИ-консултант','тавсия ба директор аз рӯи рақамҳо','g','Ҷумъа тӯйҳо 3 — ба Дилноза ёрдамчӣ лозим. Медовикро дар Сино ҳам гузоред.']];
+let agOn=-1,meeting=false;
+function pAi(){return `<div class="aihd"><div><h2>10 топ-менеҷери ИИ · пакети «Пурра»</h2><div class="sub">Ҳар саҳар соати 08:00 ҳар кадом ба директор ҳисобот медиҳад. ИИ-директор хулоса ва 3 қарор пешниҳод мекунад.</div></div><button class="btn pr" id="meet">▶ Ҷаласаи 08:00</button></div>
+ <div class="ai">${MG.map((m,i)=>`<div class="ag ${i===0?'dir':''} ${i===agOn?'on':''}"><div class="hd"><div class="ic">${m[0]}</div><div><b>${m[1]}</b><div class="w">${m[2]}</div></div><span class="dot ${m[3]}"></span></div>${i?`<div class="r">${m[4]}</div><div><button class="btn sm" data-ag="${i}">Ҳисобот ба директор</button></div>`:`<div class="r">${meeting?'Ҷаласа меравад…':'Хулосаи охирин: 3 масъалаи сурх, 4 зард, 3 сабз. Қарорҳо дар Telegram-и директор.'}</div>`}</div>`).join('')}</div>
+ <div class="note">Сабз — ҳамааш дуруст · зард — диққат · сурх — имрӯз қарор лозим. Менеҷерҳо бо ҳамдигар кор мекунанд: ревизор кам будани равғанро мебинад, бухгалтер пулро месанҷад, ИИ-директор харидро ба тасдиқ мегузорад.</div>`}
+function meet(){if(meeting)return;meeting=true;role='dir';tab='ai';let i=1;say('dir','🕗 <b>Ҷаласаи 08:00</b> — 9 менеҷер ҳисобот медиҳанд…');
+ const go=()=>{if(i<MG.length){agOn=i;const m=MG[i];say('dir',`<b>${m[0]} · ${m[1]}</b> ${m[3]==='r'?'🔴':m[3]==='c'?'🟡':'🟢'}<br>${m[4]}`);unread.dir=0;render();i++;setTimeout(go,900)}
+  else{agOn=0;say('dir','<b>🧠 ИИ-директор · хулоса</b><br>Имрӯз 3 қарор лозим:<br>1. Яхдони №2-ро таъмир кунем, маҳсулотро ба №1 гузаронем.<br>2. Харид: қаймоқ 15 л, равған 30 кг — ~3 900 с.<br>3. «Ёвар»: то ҷумъа қарзро напардозад — фармоиш бо пешпардохт.',[['✅ Ҳамаашро тасдиқ','ok','all'],['✏️ Тағйир']]);meeting=false;unread.dir=0;render();setTimeout(()=>{agOn=-1;render()},1500)}};
+ render();setTimeout(go,700)}
+const TABS=[['ai','10 менеҷери ИИ'],['dir','Директор'],['crm','Фармоишҳо · CRM'],['cex','Сех ва техкартаҳо'],['sk','Анбор'],['sale','Фурӯш'],['team','Кормандон (20)']];
+function rTabs(){$('tabs').innerHTML=TABS.map(t=>`<button class="tab ${t[0]===tab?'on':''}" data-t="${t[0]}">${t[1]}</button>`).join('')}
+function lowList(){return Object.entries(st).filter(([k,x])=>x[2]<x[3])}
+function pDir(){const prodPlan=[['Эклер',120,120],['Наполеон, кг',8,8],['Шоколадӣ, кг',2,2],['Булочка',300,262],['Круассан',150,118],['Медовик, кг',6,0]];
+ const days=[['Дш',8200],['Сш',7900],['Чш',8600],['Пш',9300],['Ҷм',11800],['Шб',12600],['Ят',10400]];const mx=Math.max(...days.map(d=>d[1]));
+ const marg=[['Торти тӯй',48],['Торти шоколадӣ',46],['Наполеон',44],['Эклер',52],['Круассан',38],['Булочка',31]];
+ return `<div class="kp">
+ <div class="k"><span>Фурӯши имрӯз</span><b>${fmt(cash.in)} с.</b><i class="up">нақша 9 000 с.</i></div>
+ <div class="k"><span>Фармоишҳои фаъол</span><b>${orders.filter(o=>o.s<5).length}</b><i class="wn">${orders.filter(o=>o.ty==='Тӯй'&&o.s<5).length} тӯй</i></div>
+ <div class="k"><span>Иҷрои нақшаи сех</span><b>84%</b><i class="wn">Медовик дар навбат</i></div>
+ <div class="k"><span>Брак ва хориҷ</span><b>1,9%</b><i class="up">ҳадаф &lt; 3%</i></div>
+ <div class="k"><span>Қарзи мизоҷон</span><b>${fmt(cash.debt)} с.</b><i class="dn">1 мӯҳлат гузашт</i></div>
+ <div class="k"><span>Дар баст</span><b>14 / 20</b><i>корманд</i></div></div>
+ <div class="grid2">
+ <div class="card"><h3>Фурӯш дар 7 рӯз, сомонӣ</h3>${days.map(d=>`<div class="row"><span>${d[0]}</span><div class="bar"><i style="width:${d[1]/mx*100}%"></i></div><span class="num">${fmt(d[1])}</span></div>`).join('')}<div class="note">Ҷумъа ва шанбе — тӯйҳо: нақшаи сехро бот 2 рӯз пеш зиёд мекунад.</div></div>
+ <div class="card"><h3>Нақшаи сех · имрӯз (факт / нақша)</h3>${prodPlan.map(p=>`<div class="row"><span>${p[0]}</span><div class="bar"><i class="${p[2]>=p[1]?'g':'c'}" style="width:${Math.min(100,p[2]/p[1]*100)}%"></i></div><span class="num">${p[2]} / ${p[1]}</span></div>`).join('')}</div>
+ <div class="card"><h3>Фоида аз рӯи маҳсулот, %</h3>${marg.map(m=>`<div class="row"><span>${m[0]}</span><div class="bar"><i class="c" style="width:${m[1]/60*100}%"></i></div><span class="num">${m[1]}%</span></div>`).join('')}<div class="note">Аз техкарта: нархи ашё × сарф + меҳнат. Нархи равған баланд шавад — бот огоҳ мекунад.</div></div>
+ <div class="card"><h3>Диққат имрӯз</h3>
+ ${lowList().map(([k,x])=>`<p>🛒 <b>${x[0]}</b>: ${+x[2].toFixed(1)} ${x[1]} — камтар аз ${x[3]}</p>`).join('')}
+ <p>🌡 Камераи яхдон №2: <b class="dn">+7,1°C</b> (меъёр +2…+6) — ба сардори сех хабар рафт</p>
+ <p>🩺 Китоби тиббии Ситора — 5 рӯз монд</p><p>💳 «Ёвар» — қарз 3 200 с., 2 рӯз гузашт</p></div></div>`}
+function pCrm(){return `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"><h2>Фармоишҳо</h2><button class="btn pr" id="addo">+ Фармоиши нав</button></div>
+ <div class="scroll"><div class="kan">${S.map((s,i)=>`<div class="col"><h3><span>${s}</span><span class="pill">${orders.filter(o=>o.s===i).length}</span></h3>${orders.filter(o=>o.s===i).map(o=>`<div class="oc ${o.fresh?'new':''}"><b>#${o.id} · ${o.cl}</b><div>${P[o.p].n} — ${o.q} ${P[o.p].u}</div><div class="m">${o.ty} · ${o.due}</div><div class="m">${o.q2}</div><div class="a"><span class="num">${fmt(total(o))} с.</span>${i<5?`<button class="btn sm" data-adv="${o.id}">${S[i+1]} →</button>`:'<span class="pill g">пӯшида</span>'}</div></div>`).join('')}</div>`).join('')}</div></div>
+ <div class="grid2"><div class="card"><h3>Мизоҷони асосӣ</h3><div class="scroll"><table><tr><th>Мизоҷ</th><th>Навъ</th><th>Харид / моҳ</th><th>Қарз</th><th>Ёдовар</th></tr>
+ <tr><td>Кофейнаи «Олим»</td><td>B2B</td><td class="num">21 600 с.</td><td>—</td><td>ҳар рӯз 120 эклер</td></tr>
+ <tr><td>Супермаркети «Ёвар»</td><td>B2B</td><td class="num">14 200 с.</td><td><span class="pill r">3 200 с.</span></td><td>мӯҳлат гузашт</td></tr>
+ <tr><td>Ресторани «Сафо»</td><td>B2B</td><td class="num">9 800 с.</td><td>—</td><td>пардохт 7 рӯз</td></tr>
+ <tr><td>Ш. Назарова</td><td>Шахсӣ</td><td class="num">390 с.</td><td>—</td><td>зодрӯзи духтар 14.12</td></tr>
+ <tr><td>М. Шарипова</td><td>Шахсӣ</td><td class="num">165 с.</td><td>—</td><td><span class="pill c">аллергия: ҷормағз</span></td></tr></table></div></div>
+ <div class="card"><h3>Бот худаш мекунад</h3><p>🎂 3 рӯз пеш аз зодрӯз ба мизоҷ табрик ва пешниҳоди торт мефиристад.</p><p>🔁 Мизоҷи B2B фармоиши ҳаррӯзаро як тугма такрор мекунад.</p><p>💳 Қарзро ба мизоҷ ва бухгалтер хотиррасон мекунад.</p><p>⚠️ Аллергия ва навиштаҷот худкор ба вазифаи қаннод мераванд.</p></div></div>`}
+function pCex(){return `<h2>Техкартаҳо — сарф ба 1 воҳид</h2><div class="note" style="margin:-4px 0 10px">Фармоиш ба «Дар сех» гузарад — ашё аз анбор худкор хориҷ мешавад ва ба мудири анбор рӯйхат меравад.</div>
+ <div class="tc">${Object.values(P).map(p=>`<div class="card"><h3>${p.n}</h3><div class="m sub">${p.pr} с. / ${p.u} · ~${p.min} дақ.</div>${Object.entries(p.ing).map(([k,v])=>`<div class="row" style="grid-template-columns:minmax(0,1fr) max-content"><span>${st[k][0]}</span><span class="num">${v} ${st[k][1]}</span></div>`).join('')}</div>`).join('')}</div>
+ <div class="sec"><h2>Вазифаҳои сех · имрӯз</h2><div class="scroll"><table><tr><th>Корманд</th><th>Вазифа</th><th>То</th><th>Ҳолат</th></tr>
+ <tr><td>Зарина</td><td>Торти шоколадӣ 2 кг · «Амина 5»</td><td>15:00</td><td><span class="pill g">тайёр · 📸</span></td></tr>
+ <tr><td>Мавлуда, Шаҳноза</td><td>Эклер 120 барои «Олим»</td><td>09:30</td><td><span class="pill g">супорида</span></td></tr>
+ <tr><td>Фаррух, Бахтиёр</td><td>Булочка 300 · Круассан 150</td><td>07:00</td><td><span class="pill c">262 / 300</span></td></tr>
+ <tr><td>Дилноза</td><td>Декори торти тӯй #1044</td><td>пагоҳ 13:00</td><td><span class="pill a">дар кор</span></td></tr>
+ <tr><td>Гулбаҳор</td><td>Тозагии сех · журнали санитарӣ</td><td>06:30</td><td><span class="pill g">иҷро · 📸</span></td></tr>
+ <tr><td>Наргис</td><td>Ҳарорати яхдонҳо (3 бор дар рӯз)</td><td>14:00</td><td><span class="pill r">№2: +7,1°C</span></td></tr></table></div></div>`}
+function pSk(){return `<h2>Анбор — бақия ва ҳадди ақал</h2><div class="scroll"><table><tr><th>Ашё</th><th>Бақия</th><th>Ҳадди ақал</th><th style="width:30%">Сатҳ</th><th>Мӯҳлат</th></tr>
+ ${Object.entries(st).map(([k,x])=>{const r=x[2]/x[3];return `<tr><td>${x[0]}</td><td class="num">${+x[2].toFixed(1)} ${x[1]}</td><td class="num">${x[3]} ${x[1]}</td><td><div class="bar"><i class="${r<1?'r':r<1.3?'c':'g'}" style="width:${Math.min(100,r/2*100)}%"></i></div></td><td>${x[4]}</td></tr>`}).join('')}</table></div>
+ <div class="grid2"><div class="card"><h3>Чӣ худкор мешавад</h3><p>📉 Ашё аз рӯи техкарта хориҷ мешавад — дафтар лозим нест.</p><p>🛒 Кам шуд — дархости харид ба директор бо тугмаи «Тасдиқ».</p><p>⏰ Мӯҳлат наздик — огоҳӣ 3 рӯз пеш.</p><p>⚖️ Ҳар ҳафта ҳисоби воқеӣ: фарқ аз 2% зиёд бошад — ба директор.</p></div>
+ <div class="card"><h3>Харидҳои охир</h3><p>12.12 · Орд 400 кг · «Агро-Дон» · <span class="num">4 800 с.</span></p><p>11.12 · Тухм 1 800 · «Паррандаи Ваҳдат» · <span class="num">2 340 с.</span></p><p>10.12 · Равған 60 кг · <span class="num">5 700 с.</span> <span class="pill c">нарх +8%</span></p></div></div>`}
+function pSale(){const pts=[['Нуқтаи Рӯдакӣ','Нилуфар → Мунира',4920,5000,[['Эклер',22],['Наполеон, кг',1.5],['Булочка',40]]],['Нуқтаи Сино','Шаҳло → Ситора',3540,4000,[['Эклер',14],['Круассан',18],['Медовик, кг',2]]]];
+ return `<h2>Фурӯш дар нуқтаҳо · имрӯз</h2><div class="grid2" style="margin-top:0">${pts.map(p=>`<div class="card"><h3>${p[0]}</h3><div class="sub">Баст: ${p[1]}</div><div class="row"><span>Фурӯш</span><div class="bar"><i style="width:${p[2]/p[3]*100}%"></i></div><span class="num">${fmt(p[2])} / ${fmt(p[3])}</span></div><p style="margin:8px 0 4px"><b>Бақия дар витрина</b></p>${p[4].map(x=>`<div class="row" style="grid-template-columns:minmax(0,1fr) max-content"><span>${x[0]}</span><span class="num">${x[1]}</span></div>`).join('')}</div>`).join('')}</div>
+ <div class="grid2"><div class="card"><h3>Охири баст — фурӯшанда дар бот</h3><p>1. Касса: нақд ва корт ворид мекунад.</p><p>2. Бақия ва браки витринаро бо акс мефиристад.</p><p>3. Бот фарқро ҳисоб мекунад ва ба бухгалтер ва директор мефиристад.</p></div>
+ <div class="card"><h3>Тахфифи шом</h3><p>Агар маҳсулот то 20:00 фурӯхта нашавад, бот 30% тахфиф пешниҳод мекунад — хориҷ кам мешавад.</p><p class="note">Моҳи гузашта: хориҷ аз 4,1% ба 1,9% фаромад (мисол).</p></div></div>`}
+function pTeam(){return `<h2>Кормандон ва нақшҳо</h2><div class="scroll"><table><tr><th>Корманд</th><th>Вазифа</th><th>Баст</th><th>KPI</th><th>Китоби тиббӣ</th></tr>
+ ${STAFF.map((s,i)=>`<tr><td><b>${s[0]}</b></td><td>${s[1]}</td><td class="num">${s[3]}</td><td class="num">${KPI[i]?KPI[i]+'%':'—'}</td><td>${s[4]===2?'<span class="pill r">5 рӯз монд</span>':s[4]===1?'<span class="pill c">1 моҳ монд</span>':'<span class="pill g">дуруст</span>'}</td></tr>`).join('')}</table></div>
+ <div class="grid2"><div class="card"><h3>Кӣ ба кӣ вобаста аст</h3><p>🧁 <b>Фурӯшанда</b> фармоиш мегирад → <b>CRM</b></p><p>👩‍🍳 <b>Сардори сех</b> нақша мегирад, ба <b>қаннодҳо</b> вазифа ва мӯҳлат медиҳад</p><p>📦 <b>Анбор</b> аз рӯи техкарта ашё медиҳад, кам шавад — ба <b>директор</b> дархост</p><p>🚚 <b>Бастабандӣ ва ронанда</b> тайёрро мебаранд</p><p>💰 <b>Бухгалтер</b> пардохт ва қарзро мебинад, <b>директор</b> — ҳамаашро</p></div>
+ <div class="card"><h3>KPI чӣ тавр ҳисоб мешавад</h3><p>Сех: вазифа сари вақт, брак, акси сифат.</p><p>Фурӯш: иҷрои нақша, фарқи касса, хориҷи витрина.</p><p>Анбор: фарқи ҳисоби воқеӣ, сари вақт додан.</p><p class="note">Ҳар моҳ бот ба директор беҳтарин 3 кормандро нишон медиҳад.</p></div></div>`}
+function render(){rChain();rTabs();const f={ai:pAi,dir:pDir,crm:pCrm,cex:pCex,sk:pSk,sale:pSale,team:pTeam}[tab];$('panel').innerHTML=f();rRoles();rMsgs()}
+function rRoles(){$('roles').innerHTML=ROLES.map(r=>`<button class="role ${r[0]===role?'on':''}" data-r="${r[0]}">${r[1]}${unread[r[0]]?`<i>${unread[r[0]]}</i>`:''}</button>`).join('');$('phsub').textContent='нақш: '+ROLES.find(r=>r[0]===role)[1]}
+function rMsgs(){const m=$('msgs');m.innerHTML=chats[role].map((x,i)=>`<div class="mg ${x.me?'me':''} ${x.fresh?'fl':''}">${x.html}${x.btns?`<div class="bt">${x.btns.map((b,j)=>`<button class="${b[1]||''}" data-b="${i}:${j}" ${x.done?'disabled':''}>${b[0]}</button>`).join('')}</div>`:''}<span class="tm">${x.tm}</span></div>`).join('');chats[role].forEach(x=>x.fresh=false);m.scrollTop=m.scrollHeight}
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.t){tab=t.dataset.t;render();return}
+ if(t.dataset.r){role=t.dataset.r;unread[role]=0;rRoles();rMsgs();return}
+ if(t.dataset.adv){const o=orders.find(o=>o.id==t.dataset.adv);advance(o);o.fresh=false;render();return}
+ if(t.id==='addo'){orders.push({id:oid++,cl:'Мизоҷи нав · Instagram',ty:'Зодрӯз',p:'med',q:2,due:'пагоҳ 18:00',s:0,pre:100,q2:'аз директи Instagram',fresh:true});say('dir',`📥 Фармоиши нав аз Instagram: Медовик 2 кг. Фурӯшанда тасдиқ кунад?`);render();return}
+ if(t.dataset.b){const [i,j]=t.dataset.b.split(':').map(Number),msg=chats[role][i],b=msg.btns[j];msg.done=true;chats[role].push({html:b[0],tm:tm(),me:true,fresh:true});
+  const a=b[2]||'';
+  if(a.startsWith('buy:')){a.slice(4).split(',').forEach(k=>{st[k][2]=st[k][3]*1.5});say('sk','🛒 Директор харидро тасдиқ кард. Мол пагоҳ то 09:00 меояд — қабул кунед ва акси накладнойро фиристед.');say('acc','🧾 Харид тасдиқ шуд — ба хароҷот қайд мешавад.');chats[role].push({html:'✅ Тасдиқ шуд. Мудири анбор ва бухгалтер огоҳ шуданд.',tm:tm(),fresh:true})}
+  else if(a==='all'){chats[role].push({html:'✅ Тасдиқ шуд. Сардори сех, анбор ва бухгалтер вазифа гирифтанд.',tm:tm(),fresh:true});say('ch','🔧 Директор: яхдони №2 — таъмир, маҳсулот ба №1. Масъул: Наргис, то 11:00.');say('sk','🛒 Харид тасдиқ шуд: қаймоқ 15 л, равған 30 кг.');say('acc','💳 «Ёвар»: аз ҷумъа фақат бо пешпардохт. Хотиррасонӣ фиристода шуд.')}
+  else if(a==='med'){chats[role].push({html:'✅ Ситора ба санҷиш 16.12 соати 10:00 навишта шуд. Сардори сех огоҳ аст.',tm:tm(),fresh:true});say('ch','🩺 Ситора 16.12 соати 10:00 ба санҷиши тиббӣ меравад — ивазкунанда: Шаҳло.')}
+  else if(a.startsWith('t')){const o=orders.find(o=>'t'+o.id===a);if(o&&o.s===2){advance(o)}chats[role].push({html:'👍 Қабул шуд. Сардори сех ва фурӯшанда огоҳ шуданд.',tm:tm(),fresh:true})}
+  else chats[role].push({html:'👍 Қабул шуд.',tm:tm(),fresh:true});
+  render();return}
+ if(t.id==='meet'){meet();return}
+ if(t.dataset.ag){const m=MG[+t.dataset.ag];say('dir',`<b>${m[0]} · ${m[1]}</b><br>${m[4]}`);role='dir';unread.dir=0;render();return}
+ if(t.id==='run'&&!running)scenario();
+ if(t.id==='reset'){init()}
+});
+function scenario(){running=true;$('run').disabled=true;const o={id:oid++,cl:'Ҷ. Раҳимов',ty:'Тӯй',p:'wed',q:6,due:'шанбе 16:00',s:0,pre:300,q2:'3 қабат, гули малина',fresh:true};
+ const steps=[[0,'📥 Мизоҷ дар Instagram навишт: торти тӯй 6 кг барои шанбе.',()=>{orders.push(o);say('s','📥 Фармоиши нав: торти тӯй 6 кг, шанбе 16:00. Ба CRM илова шуд.')} ,'s'],
+  [1,'✅ CRM: фармоиш тасдиқ ва пешпардохт қайд шуд — директор ва бухгалтер медонанд.',()=>advance(o),'dir'],
+  [2,'👩‍🍳 Сех: вазифа ба қаннод бо мӯҳлат рафт.',()=>advance(o),'q'],
+  [3,'📦 Анбор: ашё аз рӯи техкарта худкор хориҷ шуд. Кам шуд — директор дархост гирифт.',()=>{},'sk'],
+  [4,'🎂 Тайёр: акс ва санҷиши сифат, фурӯшанда ва ронанда огоҳ шуданд.',()=>{advance(o);advance(o)},'s'],
+  [5,'💰 Пул: пардохт ворид шуд — бухгалтер дид, фармоиш пӯшида шуд.',()=>advance(o),'acc'],
+  [6,'📊 Директор: ҳамаи занҷир дар Telegram-и ӯ. Ягон занг лозим нашуд.',()=>{},'dir']];
+ let k=0;const go=()=>{if(k>=steps.length){running=false;$('run').disabled=false;o.fresh=false;return}const s=steps[k++];stepStation=s[0];$('cap').textContent=s[1];s[2]();role=s[3];unread[role]=0;render();setTimeout(go,2300)};go()}
+const d=new Date();$('today').textContent=d.getDate()+' '+['январ','феврал','март','апрел','май','июн','июл','август','сентябр','октябр','ноябр','декабр'][d.getMonth()]+' '+d.getFullYear()+' · '+tm();
+init();
+}
+</script>
+<script>try{Telegram.WebApp.ready();Telegram.WebApp.expand()}catch(e){}</script></body></html>
